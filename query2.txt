@@ -1,0 +1,69 @@
+// 1.
+db.orders.aggregate([
+  {
+    $group: {
+      _id: "$customerId",
+      totalSpent: { $sum: "$amount" }
+    }
+  }
+])
+
+// 2.
+db.orders.aggregate([
+  {
+    $lookup: {
+    
+      from: "customers",
+      localField: "customerId",
+      foreignField: "_id",
+      as: "customer"
+    }
+  },
+  { $unwind: "$customer" }
+])
+
+// 3.
+
+db.orders.aggregate([
+
+
+  {
+    $match: {
+         amount: { $gt: 500 }
+    }
+  }
+])
+
+// 4.
+db.orders.aggregate([
+
+  {
+    $group: {
+      _id: "$customerId",
+         averageAmount: { $avg: "$amount" }
+    }
+  }
+])
+
+// 5.
+db.orders.aggregate([
+
+
+  {
+    $lookup: {
+      from: "customers",
+          localField: "customerId",
+      foreignField: "_id",
+      as: "customer"
+    }
+  },
+  {
+    $match: {
+
+      "customer.0": { $exists: true }
+    }
+  },
+
+
+  { $unwind: "$customer" }
+])
